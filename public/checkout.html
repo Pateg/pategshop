@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout — Pateg Shop</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:20px}input,select,textarea{width:100%;padding:10px;margin:6px 0;box-sizing:border-box}button{width:100%;padding:12px;background:#011c33;color:#fff;border:0;border-radius:6px;font-size:16px;cursor:pointer}button:disabled{opacity:.6}.item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee}.total{font-weight:700;font-size:18px;text-align:right;margin:10px 0}.note{font-size:13px;color:#555}</style></head>
+<body>
+<h1>Checkout</h1>
+<div id="items"></div><div class="total" id="total"></div>
+<form id="payForm">
+  <input name="customer_name" required placeholder="Full name">
+  <input name="email" type="email" required placeholder="Email (for receipt)">
+  <input name="phone" required placeholder="Phone">
+  <textarea name="address" required placeholder="Delivery address"></textarea>
+  <label>Payment method</label>
+  <select id="method"><option value="paystack">Pay now with Paystack (card / transfer / USSD)</option><option value="cod">Pay on Delivery</option></select>
+  <button type="submit" id="payBtn">Pay with Paystack</button>
+  <p class="note">You will be redirected to Paystack's secure page. Do not close the tab until you are redirected back.</p>
+</form>
+<p><a href="index.html">← Back to shop</a></p>
+<script>
+// Cart format: localStorage 'pateg_cart' = [{id, name, price, quantity}] — adapt keys if yours differ
+function getCart(){ try{ return JSON.parse(localStorage.getItem('pateg_cart')||'[]'); }catch(e){ return []; } }
+const cart = getCart();
+const box = document.getElementById('items');
+if(!cart.length){ box.innerHTML='<p>Your cart is empty. <a href="index.html">Shop now</a></p>'; document.getElementById('payForm').style.display='none'; }
+else {
+  let total=0;
+  cart.forEach(i=>{ total+=Number(i.price)*Number(i.quantity); box.innerHTML+=`<div class="item"><span>${i.name||('Product #'+i.id)} × ${i.quantity}</span><span>₦${(Number(i.price)*Number(i.quantity)).toLocaleString()}</span></div>`; });
+  document.getElementById('total').textContent='Total: ₦'+total.toLocaleString();
+}
+const method=document.getElementById('method'), btn=document.getElementById('payBtn');
+method.addEventListener('change',()=>{ btn.textContent = method.value==='paystack' ? 'Pay with Paystack' : 'Place Order (Pay on Delivery)'; });
+document.getElementById('payForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const fd=new FormData(e.target); const body=Object.fromEntries(fd.entries());
+  body.items=cart; btn.disabled=true; btn.textContent='Please wait...';
+  try{
+    if(method.value==='paystack'){
+      const r=await fetch('/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const j=await r.json();
+      if(!j.ok) throw new Error(j.error||'Payment failed');
+      localStorage.removeItem('pateg_cart');
+      window.location.href=j.authorization_url;
+    } else {
+      const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,payment_method:'Pay on Delivery'})});
+      const j=await r.json(); if(j.error) throw new Error(j.error);
+      localStorage.removeItem('pateg_cart');
+      window.location.href='/success.html?reference=COD-'+j.id;
+    }
+  }catch(err){ alert(err.message); btn.disabled=false; btn.textContent='Pay with Paystack'; }
+});
+const q=new URLSearchParams(location.search);
+if(q.get('payment')==='failed') alert('Payment was not successful. Please try again or choose Pay on Delivery.');
+if(q.get('payment')==='error') alert('Could not verify payment. If you were charged, contact us — your order will confirm automatically via webhook.');
+</script></body></html>

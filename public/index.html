@@ -57,8 +57,8 @@ footer{text-align:center;color:#6b7280;padding:30px 10px 90px;font-size:13px}
 <h2>🛒 Your Cart</h2><div id="cartList"></div>
 <div class="row"><span>Subtotal</span><b id="sub">₦0</b></div><div class="row"><span>Delivery</span><b id="ship">₦2,500</b></div><div class="row"><span>Total</span><b id="tot">₦0</b></div>
 <h3 style="margin-top:14px">Checkout</h3>
-<input id="cName" placeholder="Full name *"><input id="cPhone" placeholder="Phone number *"><textarea id="cAddr" placeholder="Delivery address *" rows="2"></textarea>
-<select id="cPay"><option>Pay on Delivery</option><option>Bank Transfer</option><option>Card</option></select>
+<input id="cName" placeholder="Full name *"><input id="cEmail" type="email" placeholder="Email (for Paystack receipt)"><input id="cPhone" placeholder="Phone number *"><textarea id="cAddr" placeholder="Delivery address *" rows="2"></textarea>
+<select id="cPay"><option>Paystack</option><option>Pay on Delivery</option><option>Bank Transfer</option></select>
 <div id="checkoutMsg" class="err"></div>
 <button class="btn" style="width:100%" onclick="checkout()">Place Order</button>
 <button class="btn2" style="width:100%;margin-top:8px" onclick="closeCart()">Continue Shopping</button>
@@ -117,7 +117,15 @@ async function checkout(){
   const msg=document.getElementById('checkoutMsg'); msg.textContent='';
   if(!cart.length){msg.textContent='Cart is empty';return}
   if(!name||!phone||!addr){msg.textContent='Fill name, phone and address';return}
+  const email=document.getElementById('cEmail').value.trim();
+  if(pay==='Paystack'&&!email){msg.textContent='Enter email for Paystack receipt';return}
   try{
+    if(pay==='Paystack'){
+      const r=await fetch('/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,email,phone,address:addr,items:cart.map(i=>({id:i.id,quantity:i.qty}))})});
+      const d=await r.json();
+      if(!r.ok||!d.ok){msg.textContent=d.error||'Payment failed to start';return}
+      cart=[]; saveCart(); location.href=d.authorization_url; return;
+    }
     const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,phone,address:addr,payment_method:pay,items:cart.map(i=>({id:i.id,price:i.price,quantity:i.qty}))})});
     const data=await res.json();
     if(!res.ok){msg.textContent=data.error||'Order failed';return}

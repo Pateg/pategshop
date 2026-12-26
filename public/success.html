@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Confirmed — Pateg Shop</title>
+<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:40px auto;padding:20px;text-align:center}</style>
+</head>
+<body>
+<h1>✅ Thank you!</h1>
+<p>Your payment was successful and your order is confirmed.</p>
+<p id="ref">
+</p>
+<p>
+<a href="index.html">Continue shopping</a>
+</p>
+<script>const r=new URLSearchParams(location.search).get('reference'); if(r) document.getElementById('ref').textContent='Reference: '+r;</script>
+</body>
+</html>
