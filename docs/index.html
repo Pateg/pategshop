@@ -121,25 +121,25 @@ async function checkout(){
   if(pay==='Paystack'&&!email){msg.textContent='Enter email for Paystack receipt';return}
   try{
     if(pay==='Paystack'){
-      const r=await fetch('/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,email,phone,address:addr,items:cart.map(i=>({id:i.id,quantity:i.qty}))})});
+      const r=await fetch('https://pateg-shop.onrender.com/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,email,phone,address:addr,items:cart.map(i=>({id:i.id,quantity:i.qty}))})});
       const d=await r.json();
       if(!r.ok||!d.ok){msg.textContent=d.error||'Payment failed to start';return}
       cart=[]; saveCart(); location.href=d.authorization_url; return;
     }
-    const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,phone,address:addr,payment_method:pay,items:cart.map(i=>({id:i.id,price:i.price,quantity:i.qty}))})});
+    const res=await fetch('https://pateg-shop.onrender.com/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,phone,address:addr,payment_method:pay,items:cart.map(i=>({id:i.id,price:i.price,quantity:i.qty}))})});
     const data=await res.json();
     if(!res.ok){msg.textContent=data.error||'Order failed';return}
     cart=[]; saveCart(); closeCart();
     alert('Order placed! Order #'+data.id+' 🎉 We will contact you on '+phone);
-  }catch(e){msg.textContent='Could not reach server. Is npm start running?';}
+  }catch(e){msg.textContent='Server dey wake, wait small and try again';}
 }
 async function load(){
   renderCats(); updateBar();
   try{
-    const r=await fetch('/api/products'); const d=await r.json();
+    const r=await fetch('https://pateg-shop.onrender.com/api/products'); const d=await r.json();
     if(Array.isArray(d)&&d.length){products=d; document.getElementById('status').textContent='';}
     else{products=FALLBACK; document.getElementById('status').textContent='Showing demo products — connect the database (node check-db.js) to show your real products.';}
-  }catch(e){products=FALLBACK; document.getElementById('status').textContent='Server not reachable — showing demo products. Start it with: npm start';}
+  }catch(e){products=FALLBACK; document.getElementById('status').textContent='Loading real products, server dey wake... showing demo for now';}
   render();
 }
 load();

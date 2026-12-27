@@ -35,13 +35,13 @@ document.getElementById('payForm').addEventListener('submit', async e=>{
   body.items=cart; btn.disabled=true; btn.textContent='Please wait...';
   try{
     if(method.value==='paystack'){
-      const r=await fetch('/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const r=await fetch('https://pateg-shop.onrender.com/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       const j=await r.json();
       if(!j.ok) throw new Error(j.error||'Payment failed');
       localStorage.removeItem('pateg_cart');
       window.location.href=j.authorization_url;
     } else {
-      const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,payment_method:'Pay on Delivery'})});
+      const r=await fetch('https://pateg-shop.onrender.com/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,payment_method:'Pay on Delivery'})});
       const j=await r.json(); if(j.error) throw new Error(j.error);
       localStorage.removeItem('pateg_cart');
       window.location.href='/success.html?reference=COD-'+j.id;
