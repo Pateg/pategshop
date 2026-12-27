@@ -21,7 +21,7 @@ pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS paystack_reference TEXT 
 
 app.get('/api/health', async (req, res) => {
   try { await pool.query('SELECT 1'); res.json({ ok: true, db: 'connected' }); }
-  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  catch (e) { console.error('HEALTH DB ERROR', e); res.status(500).json({ ok: false, error: e.message, code: e.code, errors: (e.errors||[]).map(x=>x.message||x.code) }); }
 });
 
 app.get('/api/products', async (req, res) => {
