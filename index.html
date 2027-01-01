@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pateg Shop — Quality Products, Delivered</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,sans-serif;background:#f6f7f9;color:#111}
+header{background:#111827;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:10}
+header b{font-size:22px}header b span{color:#f59e0b}header a{color:#fff;text-decoration:none;margin-left:14px;font-weight:600}
+.hero{background:#111827;color:#fff;padding:32px 18px;text-align:center}.hero h1{font-size:32px}.hero h1 span{color:#f59e0b}.hero p{color:#d1d5db;margin:10px 0 16px}
+.btn{background:#f59e0b;color:#111;border:0;padding:12px 20px;border-radius:10px;font-weight:800;cursor:pointer}.btn2{background:#fff;color:#111;border:1px solid #ddd;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.cats button{padding:9px 16px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer;font-weight:700}.cats button.on{background:#111827;color:#fff}
+.search{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;flex-direction:column}
+.card .img{font-size:54px;text-align:center;padding:20px;background:#fef3c7}.card .body{padding:14px;flex:1}.card h3{font-size:16px}.card .cat{color:#6b7280;font-size:13px}.card .price{font-size:19px;font-weight:800;margin:8px 0}.card .stock{font-size:13px;color:#059669}
+.card .actions{padding:0 14px 14px;display:flex;gap:8px}.card .actions button{flex:1}
+.cartbar{position:fixed;bottom:0;left:0;right:0;background:#111827;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}
+.sheet{background:#fff;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:20px}
+.sheet input,.sheet select,.sheet textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:7px 0;font-size:15px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.err{color:#dc2626;font-size:13px;min-height:18px}.ok{color:#059669;font-size:13px}
+footer{text-align:center;color:#6b7280;padding:30px 10px 90px;font-size:13px}
+@media(max-width:600px){.hero h1{font-size:26px}}
+</style></head><body>
+<header><b>Pateg <span>Shop</span></b><div><a href="/">🏠 Store</a><a href="/admin-login.html">🔐 Admin</a><a href="#" onclick="openCart();return false">🛒 Cart (<span id="cartCount">0</span>)</a></div></header>
+<div class="hero"><h1>Quality Products, <span>Delivered to You</span></h1><p>Electronics • Fashion • Home • Beauty — Delivery ₦2,500, FREE over ₦100,000</p><button class="btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now ↓</button></div>
+<div class="wrap" id="shop">
+<input class="search" id="q" placeholder="🔍 Search products..." oninput="render()">
+<div class="cats" id="cats"></div>
+<div id="status" class="err"></div>
+<div class="grid" id="grid"></div>
+<p id="empty" style="display:none;text-align:center;color:#6b7280;padding:30px">No products yet. Add some in Admin.</p>
+</div>
+<div class="cartbar"><div>🛒 <b id="barItems">0 items</b> • <b id="barTotal">₦0</b> <span id="barShip" style="color:#fbbf24"></span></div><div><button class="btn2" onclick="openCart()">View Cart</button> <button class="btn" onclick="openCart()">Checkout →</button></div></div>
+<div class="modal" id="cartModal"><div class="sheet">
+<h2>🛒 Your Cart</h2><div id="cartList"></div>
+<div class="row"><span>Subtotal</span><b id="sub">₦0</b></div><div class="row"><span>Delivery</span><b id="ship">₦2,500</b></div><div class="row"><span>Total</span><b id="tot">₦0</b></div>
+<h3 style="margin-top:14px">Checkout</h3>
+<input id="cName" placeholder="Full name *"><input id="cEmail" type="email" placeholder="Email (for Paystack receipt)"><input id="cPhone" placeholder="Phone number *"><textarea id="cAddr" placeholder="Delivery address *" rows="2"></textarea>
+<select id="cPay"><option>Paystack</option><option>Pay on Delivery</option><option>Bank Transfer</option></select>
+<div id="checkoutMsg" class="err"></div>
+<button class="btn" style="width:100%" onclick="checkout()">Place Order</button>
+<button class="btn2" style="width:100%;margin-top:8px" onclick="closeCart()">Continue Shopping</button>
+</div></div>
+<footer>Pateg Shop • Delivery ₦2,500 • FREE delivery on orders over ₦100,000 • <a href="/admin-login.html">Admin Login</a></footer>
+<script>
+const EMOJI={Electronics:'🎧',Fashion:'👗',Home:'🏠',Beauty:'💄'};
+let products=[],cart=JSON.parse(localStorage.getItem('pateg_cart')||'[]'),cat='All';
+const cats=['All','Electronics','Fashion','Home','Beauty'];
+const fmt=n=>'₦'+Number(n||0).toLocaleString('en-NG');
+const FALLBACK=[
+ {id:1,name:'Wireless Headphones',price:45000,category:'Electronics',stock:50,rating:4.5,image:'🎧'},
+ {id:2,name:'Smart Watch',price:68000,category:'Electronics',stock:30,rating:4.7,image:'⌚'},
+ {id:3,name:'Ladies Handbag',price:32000,category:'Fashion',stock:25,rating:4.6,image:'👜'},
+ {id:4,name:'Men Sneakers',price:55000,category:'Fashion',stock:40,rating:4.5,image:'👟'},
+ {id:5,name:'Ceramic Dinner Set',price:38000,category:'Home',stock:20,rating:4.8,image:'🍽️'},
+ {id:6,name:'Face Serum',price:18000,category:'Beauty',stock:60,rating:4.4,image:'💄'}];
+function saveCart(){localStorage.setItem('pateg_cart',JSON.stringify(cart));updateBar();}
+function updateBar(){
+  const count=cart.reduce((s,i)=>s+Number(i.qty||1),0);
+  const sub=cart.reduce((s,i)=>s+Number(i.price)*Number(i.qty||1),0);
+  const ship=sub===0?0:(sub>=100000?0:2500);
+  document.getElementById('cartCount').textContent=count;
+  document.getElementById('barItems').textContent=count+' items';
+  document.getElementById('barTotal').textContent=fmt(sub+ship);
+  document.getElementById('barShip').textContent=sub>=100000&&sub>0?' • FREE delivery 🎉':(sub>0?' • + ₦2,500 delivery':'');
+}
+function renderCats(){document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${c===cat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('');}
+function setCat(c){cat=c;renderCats();render();}
+function render(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  const list=products.filter(p=>(cat==='All'||p.category===cat)&&p.name.toLowerCase().includes(q));
+  document.getElementById('empty').style.display=list.length?'none':'block';
+  document.getElementById('grid').innerHTML=list.map(p=>`<div class="card"><div class="img">${p.image||EMOJI[p.category]||'📦'}</div><div class="body"><div class="cat">${p.category} • ⭐ ${p.rating||4.5}</div><h3>${p.name}</h3><div class="price">${fmt(p.price)}</div><div class="stock">In stock: ${p.stock??'—'}</div></div><div class="actions"><button class="btn" onclick="addToCart(${p.id})">Add to Cart</button></div></div>`).join('');
+}
+function addToCart(id){
+  const p=products.find(x=>Number(x.id)===Number(id)); if(!p)return;
+  const ex=cart.find(x=>Number(x.id)===Number(id));
+  if(ex) ex.qty++; else cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+  saveCart(); alert(p.name+' added to cart ✓');
+}
+function openCart(){
+  const m=document.getElementById('cartModal'); m.classList.add('open');
+  const sub=cart.reduce((s,i)=>s+Number(i.price)*Number(i.qty),0);
+  const ship=sub===0?0:(sub>=100000?0:2500);
+  document.getElementById('cartList').innerHTML=cart.length?cart.map((i,idx)=>`<div class="row"><span><b>${i.name}</b><br>${fmt(i.price)} × ${i.qty}</span><span><button class="btn2" onclick="chg(${idx},-1)">−</button> <button class="btn2" onclick="chg(${idx},1)">+</button> <button class="btn2" onclick="rem(${idx})">🗑️</button></span></div>`).join(''):'<p style="color:#6b7280">Cart is empty.</p>';
+  document.getElementById('sub').textContent=fmt(sub);
+  document.getElementById('ship').textContent=sub===0?fmt(0):(ship===0?'FREE 🎉':fmt(ship));
+  document.getElementById('tot').textContent=fmt(sub+ship);
+}
+function chg(i,d){cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); saveCart(); openCart();}
+function rem(i){cart.splice(i,1); saveCart(); openCart();}
+function closeCart(){document.getElementById('cartModal').classList.remove('open');}
+async function checkout(){
+  const name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim(),addr=document.getElementById('cAddr').value.trim(),pay=document.getElementById('cPay').value;
+  const msg=document.getElementById('checkoutMsg'); msg.textContent='';
+  if(!cart.length){msg.textContent='Cart is empty';return}
+  if(!name||!phone||!addr){msg.textContent='Fill name, phone and address';return}
+  const email=document.getElementById('cEmail').value.trim();
+  if(pay==='Paystack'&&!email){msg.textContent='Enter email for Paystack receipt';return}
+  try{
+    if(pay==='Paystack'){
+      const r=await fetch('https://pateg-shop.onrender.com/api/checkout/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,email,phone,address:addr,items:cart.map(i=>({id:i.id,quantity:i.qty}))})});
+      const d=await r.json();
+      if(!r.ok||!d.ok){msg.textContent=d.error||'Payment failed to start';return}
+      cart=[]; saveCart(); location.href=d.authorization_url; return;
+    }
+    const res=await fetch('https://pateg-shop.onrender.com/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_name:name,phone,address:addr,payment_method:pay,items:cart.map(i=>({id:i.id,price:i.price,quantity:i.qty}))})});
+    const data=await res.json();
+    if(!res.ok){msg.textContent=data.error||'Order failed';return}
+    cart=[]; saveCart(); closeCart();
+    alert('Order placed! Order #'+data.id+' 🎉 We will contact you on '+phone);
+  }catch(e){msg.textContent='Server dey wake, wait small and try again';}
+}
+async function load(){
+  renderCats(); updateBar();
+  try{
+    const r=await fetch('https://pateg-shop.onrender.com/api/products'); const d=await r.json();
+    if(Array.isArray(d)&&d.length){products=d; document.getElementById('status').textContent='';}
+    else{products=FALLBACK; document.getElementById('status').textContent='Showing demo products — connect the database (node check-db.js) to show your real products.';}
+  }catch(e){products=FALLBACK; document.getElementById('status').textContent='Loading real products, server dey wake... showing demo for now';}
+  render();
+}
+load();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><div id="pategActOverlay" style="position:fixed;inset:0;background:#0f2a44;color:#fff;z-index:99999;padding:24px;text-align:center;font-family:Arial"><h2>Activation Required</h2><p>pategshop is for paying customers only.</p><input id="pategActCode" placeholder="PATEG-XXXXXX" style="width:90%;max-width:340px;padding:15px;border-radius:12px;border:0;font-size:17px;text-align:center"><br><button id="pategActBtn" style="width:90%;max-width:340px;padding:15px;margin-top:12px;border:0;border-radius:12px;background:#f5a400;font-weight:bold">Activate App</button><p>Call/WhatsApp 2347026889752<br>Designed by Pateg Web Design</p></div><script>(function(){var H=['1148809054', '1019526208', '2048019187', '1064377115', '2027996516', '963324624', '1378442004', '2007442575', '1553064085', '1761451712'];function hc(s){s=String(s).replace(/[- ]/g,'');var x=0;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;return String(x)}function gate(){document.getElementById('pategActOverlay').style.display=localStorage.getItem('pategshop_activated')==='1'?'none':'block'}document.getElementById('pategActBtn').onclick=function(){var c=document.getElementById('pategActCode').value.trim().toUpperCase();if(H.indexOf(hc(c))>-1){localStorage.setItem('pategshop_activated','1');alert('Activated');gate()}else alert('Wrong activation code')};gate()})();</script></body></html>
